@@ -84,6 +84,9 @@ export default function Header() {
         {user.role === 'driver' && (
           <Link to="/ride-manage" className={isActive('/ride-manage')}>行程管理</Link>
         )}
+        {user.role === 'driver' && (
+          <Link to="/route-templates" className={isActive('/route-templates')}>路线模板</Link>
+        )}
         <div style={{ position: 'relative' }} ref={panelRef}>
           <button
             className="nav-link"

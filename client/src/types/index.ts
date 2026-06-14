@@ -117,3 +117,20 @@ export interface RideDetailResponse {
   myRequest: RideRequest | null;
   reviews: Review[];
 }
+
+export interface RouteTemplate {
+  id: number;
+  driver_id: number;
+  name: string;
+  origin: string;
+  destination: string;
+  car_model: string;
+  total_seats: number;
+  price_per_person: number;
+  description: string;
+  created_at: string;
+}
+
+export interface TemplatesListResponse {
+  templates: RouteTemplate[];
+}

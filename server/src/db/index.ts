@@ -83,6 +83,20 @@ export function initDatabase(): void {
       created_at TEXT DEFAULT (datetime('now', 'localtime')),
       FOREIGN KEY (user_id) REFERENCES users(id)
     );
+
+    CREATE TABLE IF NOT EXISTS route_templates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      driver_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      origin TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      car_model TEXT NOT NULL,
+      total_seats INTEGER NOT NULL,
+      price_per_person REAL NOT NULL,
+      description TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now', 'localtime')),
+      FOREIGN KEY (driver_id) REFERENCES users(id)
+    );
   `);
 
   // Seed test accounts if they don't exist

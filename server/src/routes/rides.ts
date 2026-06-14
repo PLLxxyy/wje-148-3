@@ -283,4 +283,87 @@ router.put('/:id/complete', authMiddleware, (req: AuthRequest, res: Response) =>
   }
 });
 
+interface RouteTemplateRow {
+  id: number;
+  driver_id: number;
+  name: string;
+  origin: string;
+  destination: string;
+  car_model: string;
+  total_seats: number;
+  price_per_person: number;
+  description: string;
+  created_at: string;
+}
+
+router.get('/templates', authMiddleware, (req: AuthRequest, res: Response) => {
+  try {
+    const templates = db.prepare(
+      'SELECT * FROM route_templates WHERE driver_id = ? ORDER BY created_at DESC'
+    ).all(req.userId) as RouteTemplateRow[];
+
+    res.json({ templates });
+  } catch (err) {
+    console.error('List templates error:', err);
+    res.status(500).json({ error: '获取模板列表失败' });
+  }
+});
+
+router.post('/templates', authMiddleware, (req: AuthRequest, res: Response) => {
+  try {
+    const { name, origin, destination, car_model, total_seats, price_per_person, description } = req.body;
+
+    if (!name || !origin || !destination || !car_model || !total_seats || price_per_person === undefined) {
+      res.status(400).json({ error: '请填写完整的模板信息' });
+      return;
+    }
+
+    if (total_seats < 1 || total_seats > 8) {
+      res.status(400).json({ error: '可载人数范围1-8' });
+      return;
+    }
+
+    if (price_per_person < 0) {
+      res.status(400).json({ error: '费用不能为负数' });
+      return;
+    }
+
+    const result = db.prepare(
+      'INSERT INTO route_templates (driver_id, name, origin, destination, car_model, total_seats, price_per_person, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(req.userId, name, origin, destination, car_model, total_seats, price_per_person, description || '');
+
+    res.status(201).json({
+      message: '模板保存成功',
+      template: { id: Number(result.lastInsertRowid) },
+    });
+  } catch (err) {
+    console.error('Create template error:', err);
+    res.status(500).json({ error: '保存模板失败' });
+  }
+});
+
+router.delete('/templates/:id', authMiddleware, (req: AuthRequest, res: Response) => {
+  try {
+    const templateId = parseInt(paramValue(req.params.id), 10);
+
+    const template = db.prepare('SELECT * FROM route_templates WHERE id = ?').get(templateId) as RouteTemplateRow | undefined;
+    if (!template) {
+      res.status(404).json({ error: '模板不存在' });
+      return;
+    }
+
+    if (template.driver_id !== req.userId) {
+      res.status(403).json({ error: '只有模板创建者才能删除' });
+      return;
+    }
+
+    db.prepare('DELETE FROM route_templates WHERE id = ?').run(templateId);
+
+    res.json({ message: '模板删除成功' });
+  } catch (err) {
+    console.error('Delete template error:', err);
+    res.status(500).json({ error: '删除模板失败' });
+  }
+});
+
 export default router;

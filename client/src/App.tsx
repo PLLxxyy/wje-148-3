@@ -10,6 +10,7 @@ import RideDetailPage from './pages/RideDetailPage';
 import MyRidesPage from './pages/MyRidesPage';
 import RideManagePage from './pages/RideManagePage';
 import ProfilePage from './pages/ProfilePage';
+import RouteTemplatesPage from './pages/RouteTemplatesPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="/my-rides" element={<ProtectedRoute><MyRidesPage /></ProtectedRoute>} />
         <Route path="/ride-manage" element={<ProtectedRoute><RideManagePage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route path="/route-templates" element={<ProtectedRoute><RouteTemplatesPage /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ToastProvider>

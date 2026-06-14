@@ -121,4 +121,25 @@ export const api = {
 
   markAllRead: () =>
     request<{ message: string }>('/notifications/read-all', { method: 'PUT' }),
+
+  // Route Templates
+  getTemplates: () =>
+    request<import('./types').TemplatesListResponse>('/rides/templates'),
+
+  createTemplate: (data: {
+    name: string;
+    origin: string;
+    destination: string;
+    car_model: string;
+    total_seats: number;
+    price_per_person: number;
+    description?: string;
+  }) =>
+    request<{ message: string; template: { id: number } }>('/rides/templates', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  deleteTemplate: (id: number) =>
+    request<{ message: string }>(`/rides/templates/${id}`, { method: 'DELETE' }),
 };
